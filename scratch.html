@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal — Gage McCoy</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/scratch.css">
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <a class="site-nav-brand" href="index.html">Gage McCoy</a>
+    <div class="site-nav-links">
+      <a href="index.html">Home</a>
+      <a href="scratch.html" aria-current="page">Personal</a>
+      <a href="resume.html">Résumé</a>
+      <a href="viewer.html">Web App</a>
+      <a href="https://www.linkedin.com/in/gage-mccoy-6a2a6b234/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </nav>
+
+  <div class="page-frame">
+    <aside class="side-nav" aria-label="On this page">
+      <a href="#intro">Intro</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#video">Video</a>
+      <a href="#chart">Chart</a>
+    </aside>
+    <div class="page-main">
+      <h1>Personal Page</h1>
+
+  <div id="intro">
+    <h2>About Me</h2>
+    <p>I am a student at Brigham Young University</p>
+    
+    <br>
+
+    <h3>Hobbies include:</h3>
+    <ol class="checklist">
+      <li>Photography
+        <ul>
+          <li>Portraits</li>
+          <li>Landscapes</li>
+          <li>Street Photography</li>
+        </ul>
+      </li>
+      <li>City-building in Minecraft</li>
+      <li>Hiking, Camping, Watching Naruto</li>
+    </ol>
+  </div>
+
+  <div id="gallery">
+    <h2>Gallery</h2>
+    <p id="gallery-status">Loading photos…</p>
+    <div id="photo-grid"></div>
+  </div>
+
+  <div id="studies">
+    <div id="video">
+      <h2>Naruto Shippuden- Silhouette</h2>
+      <div class="video-frame">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/zVgKnfN9i34"
+          title="Naruto Shippuden Opening 16 | Silhouette by KANA-BOON"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <div id="chart">
+      <h2>GDP per capita</h2>
+      <p>A public Tableau view. Filter and hover it. It is here as a live chart, separate from the photos.</p>
+      <tableau-viz
+        id="gdp-chart"
+        src="https://public.tableau.com/views/WorldIndicators_17297174004850/GDPpercapita"
+        toolbar="bottom"
+        hide-tabs>
+      </tableau-viz>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <script>
+    const grid = document.getElementById("photo-grid");
+    const status = document.getElementById("gallery-status");
+
+    fetch("photos/manifest.json")
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("manifest");
+        }
+        return response.json();
+      })
+      .then(function (files) {
+        if (!Array.isArray(files) || files.length === 0) {
+          status.textContent = "No photos in the folder yet.";
+          return;
+        }
+        status.textContent = "";
+        files.forEach(function (entry) {
+          const name = typeof entry === "string" ? entry : entry.file;
+          const label = typeof entry === "string"
+            ? name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " ")
+            : entry.caption;
+          const figure = document.createElement("figure");
+          const img = document.createElement("img");
+          img.src = "photos/" + encodeURIComponent(name);
+          img.alt = label;
+          img.loading = "lazy";
+          figure.appendChild(img);
+          grid.appendChild(figure);
+        });
+      })
+      .catch(function () {
+        status.textContent = "The gallery could not load photos/manifest.json.";
+      });
+  </script>
+</body>
+</html>
